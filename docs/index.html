@@ -39,7 +39,7 @@
       <span class="base"></span>
     </div>
 
-    <div class="feedback" role="status" aria-live="polite" aria-atomic="true">
+    <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true">
       <strong id="phase" hidden></strong>
       <span id="message"></span>
     </div>
@@ -64,13 +64,23 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
         Reset
       </button>
-      <button id="watch" class="primary">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>
-        Watch solution
-      </button>
+      <div class="help">
+        <button id="hint">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path fill="#ffdc76" d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Z"/>
+            <path d="M10 21h4"/>
+          </svg>
+          Hint
+        </button>
+        <button id="watch" class="primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>
+          Watch solution
+        </button>
+      </div>
     </fieldset>
 
-    <div class="controls" id="playback" hidden>
+    <div class="controls" id="playback" role="group" aria-label="Solution controls" hidden>
+      <input type="range" id="slider" min="0" max="15" value="0" step="1" autocomplete="off" aria-label="Solution step">
       <button id="play" class="primary">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>
         <span>Play</span>

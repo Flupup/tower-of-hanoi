@@ -72,19 +72,65 @@ export class Game {
   }
 }
 
-export function createDemo(size) {
-  const game = new Game(size);
-  const steps = solve(size, 0, 2, 1);
+// The first move of the shortest way to C from any legal board. A disk that is
+// already on its target stays there. Any other disk has to move to it, so all
+// smaller disks must gather on the third peg first.
+export function nextMove(pegs) {
+  let target = 2;
+  let move = null;
+  for (let disk = pegs.flat().length; disk > 0; disk--) {
+    const from = pegs.findIndex(peg => peg.includes(disk));
+    if (from === target) continue;
+    move = { disk, from, to: target };
+    target = 3 - from - target;
+  }
+  return move;
+}
+
+export function solveFrom(start) {
+  const pegs = start.map(peg => peg.slice());
+  const moves = [];
+  for (let move = nextMove(pegs); move; move = nextMove(pegs)) {
+    transfer(pegs, move.from, move.to);
+    moves.push(move);
+  }
+  return moves;
+}
+
+// Steps through a list of moves on its own copy of a board.
+function createPreview(pegs, steps) {
+  const game = new Game(pegs.flat().length);
+  game.pegs = pegs.map(peg => peg.slice());
   return {
     game,
+    get step() {
+      return game.history.length;
+    },
+    get total() {
+      return steps.length;
+    },
     get upcoming() {
       return steps[game.history.length];
     },
     next() {
-      const step = this.upcoming;
-      if (!step) return;
-      game.choose(step.from);
-      game.choose(step.to);
+      this.goTo(this.step + 1);
+    },
+    goTo(step) {
+      const goal = Math.min(Math.max(step, 0), steps.length);
+      while (this.step > goal) game.undo();
+      while (this.step < goal) {
+        const { from, to } = this.upcoming;
+        game.choose(from);
+        game.choose(to);
+      }
     },
   };
+}
+
+export function createDemo(size) {
+  return createPreview(new Game(size).pegs, solve(size, 0, 2, 1));
+}
+
+export function createHint(game) {
+  return createPreview(game.pegs, solveFrom(game.pegs));
 }

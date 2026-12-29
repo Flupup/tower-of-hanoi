@@ -197,8 +197,57 @@ select { appearance: none; width: 100%; padding-right: 3rem; }
 .controls button:disabled { cursor: default; opacity: .48; }
 .controls button:enabled:active { transform: translateY(3px); box-shadow: 0 1px var(--ink); }
 .controls .primary { background: var(--green); padding-inline: 1.65rem; }
-#watch, #exit { margin-left: auto; }
+.help { display: flex; gap: inherit; margin-left: auto; }
+#exit { margin-left: auto; }
 #play, #next { min-width: 9rem; }
+
+/* A native range input. Its height is the touch area, larger than what is drawn. */
+#slider {
+  --track: linear-gradient(var(--green) 0 0) 0 / calc(14px + (100% - 28px) * var(--progress, 0)) no-repeat #fffdf6;
+  appearance: none;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  background: none;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+#slider:focus-visible { outline-offset: 0; }
+#slider::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--track);
+}
+#slider::-moz-range-track {
+  box-sizing: border-box;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--track);
+}
+#slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
+  border: var(--line);
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 2px var(--ink);
+}
+#slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: var(--line);
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 2px var(--ink);
+}
+
 details { max-width: 38rem; margin: 1.5rem auto 0; }
 summary { width: fit-content; min-height: 44px; margin: auto; gap: .5rem; font-weight: bold; }
 summary::-webkit-details-marker { display: none; }
@@ -241,7 +290,8 @@ p { margin: .6rem 0; }
     border-radius: 13px;
   }
   select { padding-right: 2rem; }
-  #watch { flex-basis: 100%; margin-top: .5rem; }
+  .help { flex: 0 0 100%; margin-top: .5rem; }
+  .controls #watch { flex: 2; }
   #play, #next { min-width: 0; }
   #exit { flex: 1.15; }
   #playback { min-height: 7rem; align-content: start; }

@@ -1,4 +1,4 @@
-import { Game, createDemo } from './engine.js';
+import { Game, createDemo, createHint } from './engine.js';
 
 const byId = id => document.getElementById(id);
 const pegs = [...document.querySelectorAll('.peg')];
@@ -9,8 +9,11 @@ const start = 'Move all disks from A\u00a0to\u00a0C. Choose a peg to start.';
 const cancelled = 'Selection cleared. Choose a peg to pick up a disk.';
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 let message = start;
+// The open preview, and the button that opened it: 'watch' or 'hint'.
 let demo = null;
+let mode = null;
 let timer = null;
+let settled = null;
 
 function describeMove({ game, upcoming }) {
   const { disk, from, to } = game.history.at(-1);
@@ -22,6 +25,12 @@ function describeMove({ game, upcoming }) {
     return move + ` to clear ${names[from]} for disk ${upcoming.disk}.`;
   }
   return move + '.';
+}
+
+function opening() {
+  if (mode === 'watch') return 'Start with all disks on A.';
+  const { disk, from, to } = demo.upcoming;
+  return `Next move: disk ${disk} from ${names[from]} to ${names[to]}.`;
 }
 
 function phase(game) {
@@ -69,21 +78,32 @@ function drawBoard(game, move) {
   }
 }
 
-function render(move) {
+function render(move, live = 'polite') {
+  clearTimeout(settled);
+  byId('feedback').setAttribute('aria-live', live);
   const game = demo?.game ?? player;
   const count = game.history.length;
   drawBoard(game, move);
 
   if (demo) {
-    byId('step').textContent = `Step ${count} of ${game.minimum}`;
-    byId('phase').textContent = phase(game);
-    byId('message').textContent = count ? describeMove(demo) : 'Start with all disks on A.';
+    const step = `Step ${count} of ${demo.total}`;
+    byId('step').textContent = step;
+    byId('message').textContent = count ? describeMove(demo) : opening();
     byId('play').disabled = game.won;
-    byId('next').disabled = game.won || timer !== null;
+    byId('next').disabled = game.won;
+    if (mode === 'watch') {
+      const slider = byId('slider');
+      byId('phase').textContent = phase(game);
+      slider.max = demo.total;
+      slider.value = count;
+      slider.setAttribute('aria-valuetext', step);
+      slider.style.setProperty('--progress', count / demo.total);
+    }
   } else {
     byId('moves').textContent = count;
     byId('minimum').textContent = game.minimum;
     byId('undo').disabled = count === 0;
+    byId('hint').disabled = game.won;
     byId('message').textContent = game.won
       ? `You won in ${count} moves! The minimum is ${game.minimum}.` : message;
   }
@@ -135,35 +155,73 @@ function setPlaying(playing) {
   byId('play').querySelector('span').textContent = playing ? 'Pause' : 'Play';
   byId('play').querySelector('path').setAttribute('d',
     playing ? 'M6 4h3v16H6zM15 4h3v16h-3z' : 'm6 4 13 8-13 8Z');
-  byId('next').disabled = playing;
 }
 
 function advance() {
-  const controlsFocused = byId('playback').contains(document.activeElement);
+  // The last step disables these two. The slider and Exit keep their focus.
+  const losesFocus = [byId('play'), byId('next')].includes(document.activeElement);
   demo.next();
   if (demo.game.won) setPlaying(false);
   render(demo.game.history.at(-1));
-  if (demo.game.won && controlsFocused) byId('exit').focus();
+  if (demo.game.won && losesFocus) byId('exit').focus();
 }
 
-function switchMode(nextDemo) {
-  setPlaying(false);
-  demo = nextDemo;
-  const watching = Boolean(demo);
-  byId('manual').disabled = watching;
-  byId('manual').hidden = watching;
-  byId('score').hidden = watching;
-  byId('playback').hidden = !watching;
-  byId('step').hidden = !watching;
-  byId('phase').hidden = !watching;
+function open(preview, opener) {
+  const watching = opener === 'watch';
+  demo = preview;
+  mode = opener;
+  showControls();
+  byId('exit').textContent = watching ? 'Exit demo' : 'Exit hint';
   render();
-  byId(watching ? 'play' : 'watch').focus();
+  setPlaying(watching && motion.matches);
+  byId(watching ? 'play' : 'next').focus();
 }
 
-byId('watch').addEventListener('click', () => switchMode(createDemo(player.size)));
+function exit() {
+  const opener = mode;
+  setPlaying(false);
+  demo = null;
+  mode = null;
+  showControls();
+  render();
+  byId(opener).focus();
+}
+
+function showControls() {
+  const watching = mode === 'watch';
+  byId('manual').disabled = Boolean(demo);
+  byId('manual').hidden = Boolean(demo);
+  byId('score').hidden = Boolean(demo);
+  byId('playback').hidden = !demo;
+  byId('step').hidden = !demo;
+  for (const id of ['phase', 'slider', 'play']) byId(id).hidden = !watching;
+}
+
+byId('watch').addEventListener('click', () => open(createDemo(player.size), 'watch'));
+byId('hint').addEventListener('click', () => open(createHint(player), 'hint'));
 byId('play').addEventListener('click', () => setPlaying(timer === null));
-byId('next').addEventListener('click', advance);
-byId('exit').addEventListener('click', () => switchMode(null));
+byId('next').addEventListener('click', () => {
+  setPlaying(false);
+  advance();
+});
+byId('exit').addEventListener('click', exit);
+
+// Screen readers already read the slider's own value, so the explanation stays
+// silent while it moves and is announced once after it is let go.
+byId('slider').addEventListener('input', () => {
+  setPlaying(false);
+  demo.goTo(Number(byId('slider').value));
+  render(null, 'off');
+});
+byId('slider').addEventListener('change', () => {
+  clearTimeout(settled);
+  settled = setTimeout(() => {
+    byId('feedback').setAttribute('aria-live', 'polite');
+    settled = setTimeout(() => {
+      byId('message').textContent = byId('message').textContent;
+    }, 100);
+  }, 400);
+});
 
 byId('size').value = player.size;
 render();

@@ -1,12 +1,12 @@
 # Tower of Hanoi
 
-Move a stack of numbered disks from A to C, or step through the shortest solution to see how recursion works.
+Move a stack of numbered disks from A to C, ask for a hint from any position, or watch the shortest solution to see how recursion works.
 
 ![A six-disk game after four moves, with three disks on A, two on B and one on C](media/gameplay.png)
 
 ## Features and rules
 
-Play with **3–8 disks** (four by default). The board tracks your moves alongside the minimum. The demo explains each move and groups the solution into three stages. Both modes respect your device's reduced motion preference.
+Play with **3–8 disks** (four by default). The board tracks your moves alongside the minimum. **Hint** shows the shortest way to finish from your current board. **Watch solution** plays the full solution, explains each move and groups the moves into three stages. Neither one changes your game, and both respect your device's reduced motion preference.
 
 Move the entire stack from A to C, using B as a helper. Move only one disk at a time, always from the top of a stack. A disk can land on an empty peg or on a larger disk.
 
@@ -16,11 +16,14 @@ Move the entire stack from A to C, using B as a helper. Move only one disk at a 
 | Same peg or Escape | Cancel the selection. |
 | Undo | Reverse the last move, even after winning. |
 | Reset or change the disk count | Start a new game on A. |
-| Watch solution | Open a separate, paused demo at step 0 for the current disk count. |
-| Next or Play / Pause | Advance one move or control automatic playback. |
-| Exit demo | Return to your board with your selection and move history intact. |
+| Hint | Open a paused preview that starts from your current board and names the next move. Not available after a win. |
+| Watch solution | Open a separate demo from the full stack. It starts playing by itself, one move every 1.4 seconds. With reduced motion, it opens paused. |
+| Play / Pause | Control automatic playback in the demo. |
+| Next | Advance one move in a hint or the demo. In the demo, it also pauses playback. |
+| Step slider | Pause the demo and jump to any step, forward or back. With a keyboard, use the arrow keys, Home and End. |
+| Exit hint or Exit demo | Return to your board with your selection, move count and Undo history intact. |
 
-Try **3 disks** and **Watch solution**. Press **Next** three times. Notice how C is now empty and disk 3 is ready to move.
+Try **3 disks** and **Watch solution**. Press **Pause**, then move the slider to step 3. Notice how C is now empty and disk 3 is ready to move. Press **Next** to move it, or move the slider back to see how the smaller disks got to B.
 
 ## Run locally
 
@@ -34,8 +37,8 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Serving over HTTP lets th
 
 ## Project structure
 
-- `docs/engine.js` contains the rules, game state and recursive solver. It runs without a browser.
-- `docs/app.js` connects the board to player input and controls demo playback.
+- `docs/engine.js` contains the rules, game state, recursive solver and hints. It runs without a browser.
+- `docs/app.js` connects the board to player input and controls hints and demo playback.
 - `docs/` also contains the page (`index.html`), styles (`styles.css`) and artwork (`tower.svg` and `meadow.svg`). The empty `.nojekyll` file tells GitHub Pages to skip Jekyll.
 - `tests/engine.test.js` checks the engine. `package.json` defines the test command.
 - `media/gameplay.png` is the screenshot shown above.
@@ -79,6 +82,15 @@ Write **T(n)** for the minimum number of moves. Then **T(0) = 0** and **T(n) = 2
 
 Generating the moves takes **Θ(2ⁿ) time**. The recursion reaches **O(n) depth**, and storing the full move list takes **Θ(2ⁿ) space**.
 
+### Hints from any board
+
+The recursive solver assumes a full stack, so hints use a different method. Start with the target on C and go from the largest disk to the smallest:
+
+- If a disk is already on the target, leave it there.
+- If not, it must move to the target. Every smaller disk must first gather on the third peg, so that peg becomes the target for the smaller disks.
+
+The last disk found this way is the next move. Repeating this until the stack is on C gives the shortest solution from that board.
+
 ## Tests
 
 Run the built-in Node.js test runner from the repository root with Node.js 22 or later.
@@ -87,11 +99,11 @@ Run the built-in Node.js test runner from the repository root with Node.js 22 or
 npm test
 ```
 
-The [tests](tests/engine.test.js) replay solutions for 1–8 disks, independently checking legality, disk conservation, stack order, the final board and the minimum move count. They also cover the empty transfer, invalid moves, cancellation, undo, reset and demo isolation.
+The [tests](tests/engine.test.js) replay solutions for 1–8 disks, independently checking legality, disk conservation, stack order, the final board and the minimum move count. For every legal board with 1–8 disks (9,840 boards), they compare the number of moves left with a separate breadth-first search, and check that each hint is legal and shortens the solution by one. They also cover jumping between steps, the empty transfer, invalid moves, cancellation, undo and reset, and check that hints and the demo leave the player's game unchanged.
 
 ## Limitations
 
-The demo always solves a fresh stack on A. It cannot suggest the next move for an arbitrary position. Play is limited to three pegs and 3–8 disks. Progress lives in memory and clears on reload.
+Hints can suggest moves from any board, but Watch solution always starts from the full stack on A. Hints and the demo only show moves. They do not play them in your game. Play is limited to three pegs and 3–8 disks. Progress lives in memory and clears on reload.
 
 ## License
 
