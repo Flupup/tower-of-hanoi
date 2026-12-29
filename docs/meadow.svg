@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .sun { transform-origin: 92.5% 17% }
+    .cloud { transform-origin: 10% 18% }
+    .small-cloud { transform-origin: 62% 16%; transform: scale(.68) }
+    @media (max-width: 850px) {
+      .sun, .cloud { transform: scale(.78) }
+    }
+    @media (max-width: 640px) {
+      .small-cloud, .star, .flowers { display: none }
+      .sun { transform: translate(-24px, -15px) scale(.57) }
+      .cloud { transform: scale(.63) }
+    }
+  </style>
+  <defs>
+    <g id="cloud" stroke="#e9d5ab" stroke-width="2" fill="#fffef6">
+      <path d="M-58 12c-7 0-10-4-9-10q3-16 24-15c3-14 13-20 25-18C-4-57 37-47 36-18c16-3 25 5 27 15q17 0 18 10 1 5-8 5Z"/>
+    </g>
+    <path id="spark" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9" fill="#ffcf65" stroke="#edb258" stroke-width="1.5"/>
+    <g id="sun">
+      <g stroke="#eda342" stroke-width="4">
+        <path d="M0-45v-9M0 45v9M45 0h9M-45 0h-9M-39-22l-8-5M39 22l8 5M39-22l8-5M-39 22l-8 5M-22-39l-5-8M22 39l5 8M22-39l5-8M-22 39l-5 8"/>
+      </g>
+      <circle r="35" fill="#ffdc70" stroke="#eda342" stroke-width="2.5"/>
+      <path d="M-11-4v5M11-4v5M-4 6q4 5 8 0" stroke="#54344a" stroke-width="3.4"/>
+      <path d="M-20 6h5M15 6h5" stroke="#ffab70" stroke-width="6"/>
+    </g>
+    <g id="flower" stroke="#91b66d" stroke-width="2">
+      <path d="M0 10v16m-9-9q5 0 9 7m1-3q4-6 8-6"/>
+      <path d="M-4-5a5 5 0 1 1 9 0 5 5 0 1 1 3 9 5 5 0 1 1-8 5 5 5 0 1 1-8-5 5 5 0 1 1 4-9Z" fill="#fffef2"/>
+      <circle r="4" fill="#ffcc64" stroke="none"/>
+    </g>
+    <path id="grass" stroke="#9dc479" stroke-width="3" d="m-8-4 4 5 2-9M4 1l5-6"/>
+  </defs>
+
+  <use href="#cloud" x="10%" y="18%" class="cloud"/>
+  <use href="#cloud" x="62%" y="16%" class="small-cloud"/>
+  <use href="#spark" x="29%" y="13%" class="star"/>
+  <use href="#spark" x="43%" y="36%" class="star"/>
+  <use href="#spark" x="72%" y="26%" class="star"/>
+  <use href="#sun" x="92.5%" y="17%" class="sun"/>
+
+  <svg width="100%" height="100%" viewBox="0 0 1000 400" preserveAspectRatio="none" stroke-width="2.5">
+    <path fill="#e3edb7" stroke="#cadb9d" d="M-10 213Q80 199 185 250T426 252T673 240Q829 290 896 230Q962 182 1010 188V410H-10Z"/>
+    <path fill="#cce79d" stroke="#b3d389" d="M-10 245Q126 220 270 280Q425 311 606 269Q813 206 1010 254V410H-10Z"/>
+    <path fill="#b8dc91" stroke="#a1c97d" d="M-10 238Q12 229 22 255Q46 241 58 272Q96 245 117 294H-10ZM1010 228Q990 219 971 248Q951 241 941 266Q910 255 895 295H1010Z"/>
+    <path fill="#d9efae" stroke="#afd285" d="M-10 300Q182 275 500 300Q780 265 1010 306V410H-10Z"/>
+  </svg>
+  <use href="#grass" x="4%" y="94%"/>
+  <use href="#grass" x="34%" y="90%"/>
+  <use href="#grass" x="63%" y="95%"/>
+  <use href="#grass" x="96%" y="87%"/>
+  <g class="flowers">
+    <use href="#flower" x="8%" y="86%"/>
+    <use href="#flower" x="92%" y="89%"/>
+  </g>
+</svg>

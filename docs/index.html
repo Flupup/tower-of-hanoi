@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tower of Hanoi</title>
+  <link rel="icon" href="./tower.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="./tower.svg" alt="" width="56" height="56">Tower of Hanoi</h1>
+      <dl id="score">
+        <div><dt>Moves</dt><dd id="moves">0</dd></div>
+        <div><dt>Minimum</dt><dd id="minimum">15</dd></div>
+      </dl>
+      <strong id="step" hidden></strong>
+    </header>
+
+    <div class="board" role="group" aria-label="Move the stack from A to C">
+      <button class="peg">
+        <span class="stack"></span>
+        <span class="label">A</span>
+      </button>
+      <button class="peg">
+        <span class="stack"></span>
+        <span class="label">B</span>
+      </button>
+      <button class="peg">
+        <span class="stack"></span>
+        <svg class="flag" viewBox="0 0 50 40" aria-hidden="true">
+          <path fill="#ff8476" d="M2 4C19-6 30 15 48 5L39 20l6 11C25 39 20 19 2 30Z"/>
+          <path fill="none" d="M9 10q4-1 11 2" stroke="#ffc4a6"/>
+        </svg>
+        <span class="label">C</span>
+      </button>
+      <span class="base"></span>
+    </div>
+
+    <div class="feedback" role="status" aria-live="polite" aria-atomic="true">
+      <strong id="phase" hidden></strong>
+      <span id="message"></span>
+    </div>
+
+    <fieldset class="controls" id="manual" aria-label="Puzzle controls">
+      <div class="picker">
+        <select id="size" aria-label="Number of disks">
+          <option value="3">3 disks</option>
+          <option value="4" selected>4 disks</option>
+          <option value="5">5 disks</option>
+          <option value="6">6 disks</option>
+          <option value="7">7 disks</option>
+          <option value="8">8 disks</option>
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <button id="undo" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h11a6 6 0 0 1 0 12h-4"/></svg>
+        Undo
+      </button>
+      <button id="reset">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+        Reset
+      </button>
+      <button id="watch" class="primary">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>
+        Watch solution
+      </button>
+    </fieldset>
+
+    <div class="controls" id="playback" hidden>
+      <button id="play" class="primary">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>
+        <span>Play</span>
+      </button>
+      <button id="next">
+        Next
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+      <button id="exit">Exit demo</button>
+    </div>
+
+    <details>
+      <summary>
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path fill="#ffdc76" d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Z"/>
+          <path d="M10 21h4"/>
+        </svg>
+        How recursion works
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>Only the top disk can move, and a larger disk can never sit on a smaller one.
+        To move the largest disk from A to C, you must uncover it and leave C empty.
+        That puts every smaller disk on B.</p>
+      <p>Now solve the same puzzle with fewer disks. With three disks, move the top two
+        to B using C as the helper, move disk 3 to C, then move the two from B to C
+        using A as the helper. The helper is always the peg left over after you pick
+        the start and destination.</p>
+    </details>
+  </main>
+</body>
+</html>
